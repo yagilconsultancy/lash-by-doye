@@ -45,7 +45,12 @@ export default function AdminDashboard({ email, supabaseConfig }: { email: strin
       const result = await response.json() as { error?: string; bookings: Booking[] };
       if (!response.ok) throw new Error(result.error || "We couldn't load booking requests.");
       setBookings(result.bookings as Booking[]);
-      setSelectedId((current) => current || result.bookings[0]?.id || "");
+      // Studio alert emails link to /admin?booking=<id>. Open that request once, then clean the address.
+      const linkedId = new URLSearchParams(window.location.search).get("booking");
+      const linked = result.bookings.find((booking) => booking.id === linkedId);
+      if (linkedId) window.history.replaceState(null, "", "/admin");
+      if (linked && linked.status !== "pending") setFilter("all");
+      setSelectedId((current) => linked?.id || current || result.bookings[0]?.id || "");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "We couldn't load booking requests.");
     } finally {

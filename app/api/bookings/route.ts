@@ -104,7 +104,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "We're receiving a lot of requests right now. Please try again in a little while." }, { status: 429 });
     }
 
-    const { error: saveError } = await supabase.from("bookings").insert({
+    const { data: saved, error: saveError } = await supabase.from("bookings").insert({
       customer_name: name,
       phone,
       email,
@@ -114,14 +114,14 @@ export async function POST(request: Request) {
       preferred_time: body.time,
       notes,
       status: "pending",
-    });
+    }).select("id").single();
 
-    if (saveError) {
-      console.error("Booking save failed:", saveError.message);
+    if (saveError || !saved) {
+      console.error("Booking save failed:", saveError?.message);
       return NextResponse.json({ error: "We couldn't save your request. Please try again shortly." }, { status: 502 });
     }
 
-    const delivery = await notifyBooking({ name, phone, email, service: body.service, date: body.date, time: body.time, notes });
+    const delivery = await notifyBooking({ id: saved.id, name, phone, email, service: body.service, price: requestedService.launchPrice, date: body.date, time: body.time, notes });
     const failedChannels = Object.entries(delivery)
       .filter(([, status]) => status === "failed")
       .map(([channel]) => channel);

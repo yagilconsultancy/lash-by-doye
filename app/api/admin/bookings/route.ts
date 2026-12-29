@@ -58,7 +58,7 @@ export async function PATCH(request: Request) {
     if (retryEmail === true) {
       const { data: booking, error } = await createAdminClient()
         .from("bookings")
-        .select("id,status,customer_name,email,service_name,preferred_date,preferred_time,confirmed_date,confirmed_time")
+        .select("id,status,customer_name,email,service_name,quoted_price,preferred_date,preferred_time,confirmed_date,confirmed_time")
         .eq("id", id)
         .maybeSingle();
       if (error || !booking) {
@@ -70,6 +70,7 @@ export async function PATCH(request: Request) {
           name: booking.customer_name,
           email: booking.email,
           service: booking.service_name,
+          price: booking.quoted_price,
           date: booking.preferred_date,
           time: booking.preferred_time,
           confirmedDate: booking.confirmed_date,
@@ -98,7 +99,7 @@ export async function PATCH(request: Request) {
     const supabase = createAdminClient();
     const { data: previous, error: lookupError } = await supabase
       .from("bookings")
-      .select("id,status,customer_name,email,service_name,preferred_date,preferred_time,confirmed_date,confirmed_time")
+      .select("id,status,customer_name,email,service_name,quoted_price,preferred_date,preferred_time,confirmed_date,confirmed_time")
       .eq("id", id)
       .maybeSingle();
 
@@ -147,6 +148,7 @@ export async function PATCH(request: Request) {
           name: previous.customer_name,
           email: previous.email,
           service: previous.service_name,
+          price: previous.quoted_price,
           date: previous.preferred_date,
           time: previous.preferred_time,
           confirmedDate: data.confirmed_date,
